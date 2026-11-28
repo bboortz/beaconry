@@ -4,6 +4,11 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.32] — 2026-11-28
+
+### Added
+- SH-059 gitleaks secret-scan pre-commit hook (gitleaks-system, stages [pre-commit, pre-push]).
+
 ## [v0.22.31] — 2026-11-28
 
 ### Changed
