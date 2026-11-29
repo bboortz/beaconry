@@ -4,6 +4,11 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.34] — 2026-11-29
+
+### Fixed
+- BC-154 `gitleaks-system` pre-commit hook: added `pass_filenames: false`. Upstream's `gitleaks-system` id omits it (unlike `gitleaks`/`gitleaks-docker`), so the framework appended staged filenames to `gitleaks git ... --staged` (≤1 positional arg), dying with `accepts at most 1 arg(s)` and blocking every file-staging commit. Fleet SH-059 fix; shepherd template updated too.
+
 ## [v0.22.33] — 2026-11-29
 
 ### Changed
