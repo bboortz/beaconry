@@ -516,19 +516,26 @@ ci-nightly: ci-nightly-body
 ci-nightly-body: check      # nightly: full gate (lint + type + 15+ verify scripts + smoke)
 
 # ---------------------------------------------------------------------------
-# SH-042 — fleet-wide hook-commit / hook-push tier wrappers.
-# See shepherd docs/plan/IDEAS-dev-workflow-contract-v3.md for the mapping.
-# Budgets: hook-commit ~15 s, hook-push ~2 min.
+# SH-042 / SH-057 — fleet-wide hook-commit / hook-push tier wrappers.
+# See shepherd docs/specs/dev-cycle-contract.md for the mapping.
+# Budgets: hook-commit ~15 s, hook-push <=20 s (hard ceiling).
 #
-# `check-fast` is an alias for beaconry's existing `check` target (which
-# beaconry treats as its fast tier per BC-148 / its own echo on line 267).
-# SH-023 will later split `check-fast` into a smaller subset (pytest-xdist
-# + fast-only verify-*); when that lands, this alias becomes an override.
+# hook-push (BC-153) runs a fast static + docs + push-invariant gate —
+# NOT the heavy `check`. `type` (pyright, ~10s) is deliberately excluded:
+# it already runs at commit stage (COMMIT_STEPS) and in CI, and including
+# it pushes the tier past the 20s ceiling on a cold cache. The full unit
+# suite (`test`, ~2 min), `smoke`, and the Docker/compose verify-* scripts
+# run in CI (`ci-branch` → `make check-full`) + nightly, per the contract
+# ("build + test run in CI"). Measured push tier ~5s warm / <10s cold
+# (lint .04s + check-docs ~4s + 3 verify invariants ~0.2s).
+#
+# `check-fast` stays an alias for the full `check` for non-hook callers;
+# PUSH_STEPS deliberately no longer references it.
 # ---------------------------------------------------------------------------
 .PHONY: hook-commit hook-push check-fast
 check-fast: check
 COMMIT_STEPS ?= lint type
-PUSH_STEPS   ?= check-fast check-docs verify-version-bumped verify-changelog verify-feature-complete
+PUSH_STEPS   ?= lint check-docs verify-version-bumped verify-changelog verify-feature-complete
 # BRANCH_STEPS is declared earlier (next to `ci-branch:`) so its default
 # is visible when the rule's prereqs are expanded at parse time.
 hook-commit: $(COMMIT_STEPS)

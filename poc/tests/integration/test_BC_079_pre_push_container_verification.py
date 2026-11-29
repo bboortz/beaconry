@@ -30,15 +30,17 @@ def _hooks() -> list[dict]:
 # ── Pre-push config ─────────────────────────────────────────────────────────
 
 
-def test_pre_push_hook_runs_make_check() -> None:
-    """CAP-T162 (BC-148): pre-push must invoke `make check` (fast tier).
-    Container gates (compose + real_tools + e2e + scenarios) moved to CI."""
+def test_pre_push_hook_runs_hook_push() -> None:
+    """CAP-T162 (BC-153): pre-push must invoke the fleet-contract `make
+    hook-push` fast tier. Repointed from `make check` to satisfy
+    shepherd-bump --verify-prepush, which now mandates `make hook-push`.
+    Heavy container gates (compose + real_tools + e2e + scenarios) stay in CI."""
     hooks = _hooks()
     pre_push_hooks = [h for h in hooks if "pre-push" in h.get("stages", [])]
     assert pre_push_hooks, "pre-push stage has no hooks configured"
     entries = " ".join(str(h.get("entry", "")) for h in pre_push_hooks)
-    assert "make check" in entries, (
-        "no pre-push hook calls `make check`; fast tier does not block pushes"
+    assert "make hook-push" in entries, (
+        "no pre-push hook calls `make hook-push`; fast tier does not block pushes"
     )
 
 
