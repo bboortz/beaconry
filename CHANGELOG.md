@@ -4,6 +4,11 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.37] — 2026-11-29
+
+### Changed
+- Re-pin shepherd reusable workflows to `v0.13.6-rc3` (`e88282e9`) — the SH-060 fleet-audit hardening release. Both `uses:` refs in the caller updated from `2b30a807`.
+
 ## [v0.22.36] — 2026-11-29
 
 ### Added
