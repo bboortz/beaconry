@@ -4,6 +4,11 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.33] — 2026-11-29
+
+### Changed
+- BC-153 pre-push hook repointed from `make check` to the fleet-contract `make hook-push` fast tier (SH-042/SH-057). `PUSH_STEPS = check-fast check-docs verify-version-bumped verify-changelog verify-feature-complete` (~2 min); the heavy `make check` and `check-full` tiers stay in CI + nightly. Satisfies `shepherd-bump --verify-prepush`, which now mandates the `make hook-push` tier.
+
 ## [v0.22.32] — 2026-11-28
 
 ### Added

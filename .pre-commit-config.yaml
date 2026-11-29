@@ -28,16 +28,17 @@ repos:
 
   - repo: local
     hooks:
-      # BC-148 (2026-11-22): pre-push runs `make check` (fast tier).
-      # Covers lint + types + unit + 15+ verify-* scripts + smoke. ~45s
-      # typical. Full-tier (`check-full` with compose + real_tools +
-      # test-e2e + test-scenarios) stays in CI + nightly — pre-push
-      # should be fast enough that developers don't reach for
-      # --no-verify routinely. Earlier shape was check-full; replaced
-      # after Docker Hub rate-limit observations on 2026-11-22.
-      - id: make-check-pre-push
-        name: make check (pre-push)
-        entry: bash -c 'source .venv/bin/activate && make check'
+      # BC-153: pre-push runs the fleet-contract `make hook-push` tier
+      # (SH-042/SH-057). PUSH_STEPS = check-fast check-docs
+      # verify-version-bumped verify-changelog verify-feature-complete
+      # (~2 min). The heavy `make check` (full verify-* + smoke) and
+      # `check-full` (compose + real_tools + e2e) stay in CI + nightly —
+      # pre-push stays fast so developers don't reach for --no-verify.
+      # Repointed from `make check` to satisfy shepherd-bump
+      # --verify-prepush, which now mandates the `make hook-push` tier.
+      - id: make-hook-push
+        name: make hook-push (pre-push fast tier)
+        entry: bash -c 'source .venv/bin/activate && make hook-push'
         language: system
         pass_filenames: false
         stages: [pre-push]
