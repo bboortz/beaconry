@@ -1,0 +1,29 @@
+# beaconry gitleaks configuration (SH-060 fleet secret-scan baseline).
+#
+# Extends the upstream default ruleset (so every built-in detector stays
+# active) and adds a narrow, documented allowlist for two sanitized
+# DOCUMENTATION placeholders that live only in git history.
+#
+# Context: commit ad02565 (BC-056) introduced the operator INSTALL doc (now
+# at docs/specs/INSTALL.md, after the BC-147 three-folder move) with example
+# `hub_scout_token` / `hub_cli_token` values. Those literals are obvious
+# dummies — sequential and reverse-sequential hex, never real credentials —
+# and the current doc uses `{{ jinja }}` template placeholders (no literal
+# tokens); the dummies survive only in git history. The current tree
+# is therefore clean; this allowlist only suppresses the historical dummies
+# so `gitleaks detect` over full history reports 0 honestly.
+#
+# The allowlist is scoped to the exact dummy strings by regex, so it can
+# never mask a real credential (a real token would not equal these values).
+
+title = "beaconry gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Sanitized documentation dummies retained in git history (BC-056); the current docs/specs/INSTALL.md uses {{ jinja }} placeholders."
+regexes = [
+  '''0123456789abcdef0123456789abcdef''',
+  '''fedcba9876543210fedcba9876543210''',
+]

@@ -4,6 +4,11 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.36] — 2026-11-29
+
+### Added
+- SH-060 `.gitleaks.toml`: extends the upstream default ruleset (all built-in detectors stay active) and narrowly allowlists two sanitized documentation dummy tokens — sequential (`0123…abcdef`) and reverse-sequential (`fedc…543210`) hex — that live only in historical `docs/INSTALL.md` (BC-056). That file has since moved to `docs/specs/INSTALL.md`, which uses `{{ jinja }}` placeholders (no literal tokens), so the current tree is already clean. The allowlist is scoped to the exact dummy strings by regex, so it can never mask a real credential. Makes `gitleaks detect` over full history report 0 honestly and clears the shepherd SH-060 fleet-audit `gitleaks` probe.
+
 ## [v0.22.35] — 2026-11-29
 
 ### Changed
