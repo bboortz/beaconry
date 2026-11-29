@@ -4,6 +4,11 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.35] — 2026-11-29
+
+### Changed
+- Repinned shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`) to `v0.13.6-rc2` (`2b30a80`), picking up the SH-059 gitleaks-system `pass_filenames: false` template fix. Fleet pin-currency sweep.
+
 ## [v0.22.34] — 2026-11-29
 
 ### Fixed
