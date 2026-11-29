@@ -3,7 +3,7 @@
 Asserts beaconry's Makefile exposes the two canonical fleet-tier wrappers
 introduced by shepherd SH-042:
     - `hook-commit` — commit-stage gate (~15 s budget)
-    - `hook-push`   — push-stage gate (~2 min budget)
+    - `hook-push`   — push-stage gate (<=20 s budget)
 
 Covers:
     - CAP-S008: Fleet-tier hook-commit + hook-push wrappers (shepherd SH-042)
@@ -62,9 +62,10 @@ def test_hook_commit_dry_run_resolves() -> None:
 
 def test_hook_push_dry_run_resolves() -> None:
     out = _dry_run("hook-push")
-    # PUSH_STEPS = check-fast verify-version-bumped verify-changelog verify-feature-complete.
-    # Beaconry's verify-* targets invoke `python -m poc.scripts.verify_<name>`
-    # (underscores), so match on the module form.
+    # PUSH_STEPS = lint check-docs verify-version-bumped verify-changelog
+    # verify-feature-complete (BC-153 fast tier, <=20s). Beaconry's verify-*
+    # targets invoke `python -m poc.scripts.verify_<name>` (underscores), so
+    # match on the module form.
     for marker in ("verify_version_bumped", "verify_changelog", "verify_feature_complete"):
         assert marker in out, f"hook-push dry-run missing step marker '{marker}':\n{out}"
 
