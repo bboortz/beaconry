@@ -22,7 +22,7 @@ pytest-mock==3.17.0
 pre-commit==4.7.0
 
 # For writing tests that touch FastAPI/httpx (hub integration tests)
-httpx==0.28.1
+httpx==0.29.0
 
 # BC-002: auto-load poc/.env for `make demo`
 # BC-073: 1.0.1 → 1.2.2 bump (Dependabot PR #2; verified clean on
