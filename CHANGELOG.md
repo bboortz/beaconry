@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.38] — 2026-11-30 — chore: repin shepherd to v0.13.6-rc4
+
+### Changed
+
+- Repinned shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc4` (`f88556ef`), the SH-061 fleet-audit dep-prs-warning
+  release. Fleet pin-currency sweep; clears the fleet-audit Pin-behind warning.
+
 ## [v0.22.37] — 2026-11-29
 
 ### Changed
