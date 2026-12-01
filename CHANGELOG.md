@@ -4,6 +4,40 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.41] — 2026-12-01 — chore: converge hook tiers (SH-064/065/066)
+
+### Changed
+
+- `COMMIT_STEPS` (`hook-commit`) is now `lint secret-scan-staged` (was
+  `lint type`). `type` (pyright) moved to `BRANCH_STEPS` (`ci-branch`),
+  which is now `lint type test check-docs` (was `lint test check-docs`) —
+  typecheck already ran in CI and would blow the ≤15s commit budget.
+  Added a new `secret-scan-staged` Makefile target (gitleaks over the
+  staged diff, fails closed if gitleaks is absent) per the fleet-wide
+  SH-065 commit-tier content contract.
+- `PUSH_STEPS` (`hook-push`) is now `lint check-docs` (was `lint check-docs
+  verify-version-bumped verify-changelog verify-feature-complete`) per
+  SH-064's amended push-tier contract — standalone `verify-*` tokens are
+  forbidden in `PUSH_STEPS`; they must reach push only through
+  `check-docs`.
+- `check-docs` now also fires `verify-changelog` and `verify-feature-complete`
+  (added to its prerequisite list) so both keep running on every push via
+  the wrapper, closing the gap left by stripping them from `PUSH_STEPS`
+  (SH-066 §7 resolution: beaconry pins `verify-feature-complete` into
+  `check-docs` rather than dropping it). `verify-version-bumped` is
+  beaconry's own release gate (not one of the SH-066 mandatory three) and
+  stays enforced only via its standalone pre-push framework hook.
+- `.pre-commit-config.yaml` rewired (SH-065 §4a): the commit-stage
+  `ruff`/`ruff-format`/`pyright` framework hooks were replaced by a single
+  local `make-hook-commit` hook (`make hook-commit`), mirroring the
+  existing `make-hook-push` wiring. The `gitleaks-system` hook dropped
+  `pre-commit` from its `stages:` (commit-stage secret-scan coverage now
+  comes from `COMMIT_STEPS → secret-scan-staged`, avoiding a double scan)
+  and stays at `stages: [pre-push]` as the bypass safety net for
+  `git commit --no-verify`. The standalone `verify-changelog` and
+  `verify-feature-complete` pre-push framework hooks were removed (now
+  reached via `check-docs`); `verify-version-bumped` is kept.
+
 ## [v0.22.40] — 2026-12-01 — chore: standardize verify-changelog onto fleet canonical script
 
 ### Changed
