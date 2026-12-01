@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.42] — 2026-12-01 — chore: repin shepherd to v0.13.6-rc8
+
+### Changed
+
+- Repinned shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc8` (`a115904`). Fleet pin-currency sweep; clears the
+  fleet-audit Pin-behind warning.
+
 ## [v0.22.41] — 2026-12-01 — chore: converge hook tiers (SH-064/065/066)
 
 ### Changed
