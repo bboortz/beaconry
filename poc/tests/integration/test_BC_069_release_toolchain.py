@@ -17,7 +17,27 @@ import pytest
 
 from poc.scripts import changelog as cl
 from poc.scripts import soak as sk
-from poc.scripts import verify_changelog as vc
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_VERIFY_CHANGELOG_SH = _REPO_ROOT / "scripts" / "verify-changelog.sh"
+
+
+def _run_verify_changelog(
+    cwd: Path, env_extra: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run the fleet-canonical scripts/verify-changelog.sh against `cwd`."""
+    import os
+
+    env = {**os.environ, **(env_extra or {})}
+    return subprocess.run(
+        ["sh", str(_VERIFY_CHANGELOG_SH)],
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
 
 # ── CAP-T148: soak ──────────────────────────────────────────────────────────
 
@@ -302,39 +322,69 @@ def test_changelog_without_tag_falls_back_to_full_history(tmp_path: Path) -> Non
     assert "first batch" in v020_section  # fallback dupes it, see docstring
 
 
-# ── CAP-T149: verify-changelog gate ─────────────────────────────────────────
+# ── CAP-T149: verify-changelog gate (SH-063 canonical scripts/verify-changelog.sh) ──
 
 
 def test_verify_changelog_fails_on_missing_entry(tmp_path: Path) -> None:
+    """Stamped heading present but for a DIFFERENT version → FAIL."""
     (tmp_path / "VERSION").write_text("0.9.9\n")
     (tmp_path / "CHANGELOG.md").write_text(
         "# Changelog\n\n## [v0.1.0] — 2026-01-01\n\n### Added\n- initial\n"
     )
-    errors = vc.check(tmp_path)
-    assert errors
-    assert "0.9.9" in errors[0]
+    result = _run_verify_changelog(tmp_path)
+    assert result.returncode != 0
+    assert "0.9.9" in result.stderr
 
 
-def test_verify_changelog_passes_when_matched(tmp_path: Path) -> None:
+def test_verify_changelog_passes_on_stamped_heading(tmp_path: Path) -> None:
+    """Stamped `## [v<VERSION>]` heading matching VERSION → PASS."""
     (tmp_path / "VERSION").write_text("0.3.3\n")
     (tmp_path / "CHANGELOG.md").write_text(
         "# Changelog\n\n## [v0.3.3] — 2026-11-02\n\n### Added\n- x\n"
     )
-    assert vc.check(tmp_path) == []
+    result = _run_verify_changelog(tmp_path)
+    assert result.returncode == 0
+
+
+def test_verify_changelog_passes_on_nonempty_unreleased(tmp_path: Path) -> None:
+    """SH-063 semantics A: a non-empty `## [Unreleased]` section also PASSes,
+    even with no stamped heading for the current VERSION. This is new
+    behaviour vs the old BEACONRY_SKIP_CHANGELOG-only python module, which
+    required a stamped heading only — the canonical fleet script is a
+    superset that also accepts unreleased-batching repos' convention."""
+    (tmp_path / "VERSION").write_text("0.9.9\n")
+    (tmp_path / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## [Unreleased]\n\n### Added\n- work in progress\n\n"
+        "## [v0.1.0] — 2026-01-01\n\n### Added\n- initial\n"
+    )
+    result = _run_verify_changelog(tmp_path)
+    assert result.returncode == 0
+    assert "Unreleased" in result.stdout
+
+
+def test_verify_changelog_fails_on_empty_unreleased(tmp_path: Path) -> None:
+    """An `## [Unreleased]` heading with no content under it still FAILs."""
+    (tmp_path / "VERSION").write_text("0.9.9\n")
+    (tmp_path / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## [Unreleased]\n\n## [v0.1.0] — 2026-01-01\n\n### Added\n- initial\n"
+    )
+    result = _run_verify_changelog(tmp_path)
+    assert result.returncode != 0
 
 
 def test_verify_changelog_fails_on_missing_file(tmp_path: Path) -> None:
     (tmp_path / "VERSION").write_text("0.3.3\n")
-    errors = vc.check(tmp_path)
-    assert errors
-    assert "missing" in errors[0].lower()
+    result = _run_verify_changelog(tmp_path)
+    assert result.returncode != 0
+    assert "missing" in result.stderr.lower()
 
 
-def test_verify_changelog_bypass_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """CAP-T149: BEACONRY_SKIP_CHANGELOG=1 is the emergency bypass."""
+def test_verify_changelog_bypass_env(tmp_path: Path) -> None:
+    """SKIP_CHANGELOG=1 is the emergency bypass (SH-063 canonical env name,
+    replacing the old module's BEACONRY_SKIP_CHANGELOG)."""
     (tmp_path / "VERSION").write_text("0.9.9\n")
-    monkeypatch.setenv("BEACONRY_SKIP_CHANGELOG", "1")
-    assert vc.check(tmp_path) == []
+    result = _run_verify_changelog(tmp_path, env_extra={"SKIP_CHANGELOG": "1"})
+    assert result.returncode == 0
 
 
 # ── CAP-T147: CI yaml sanity ────────────────────────────────────────────────

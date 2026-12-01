@@ -86,6 +86,10 @@ CLI_ONLY_ALLOWLIST: frozenset[str] = frozenset(
 DEPLOY_ONLY_ALLOWLIST: frozenset[str] = frozenset(
     {
         "BEACONRY_IMAGE_TAG",  # BC-094 — ghcr image tag for homelab deploy
+        # BC-155: read by scripts/verify-changelog.sh (shell), not any poc/*.py
+        # module, so the python-source scanner never sees it. Still documented
+        # for operator discoverability.
+        "SKIP_CHANGELOG",
     }
 )
 
@@ -230,7 +234,8 @@ ENV_EXAMPLE_DEV_ONLY_ALLOWLIST: dict[str, str] = {
     "BEACONRY_SCENARIO_HUB_URL": "scenario harness; only set by poc/scenarios/run.sh",
     "BEACONRY_SCENARIO_DATA_DIR": "scenario harness; only set by poc/scenarios/run.sh",
     "BEACONRY_SKIP_VERSION_BUMP": "BC-062 pre-push bypass — dev-only emergency escape; never in operator env",
-    "BEACONRY_SKIP_CHANGELOG": "BC-069 CHANGELOG regen + pre-push gate bypass — dev-only emergency",
+    "BEACONRY_SKIP_CHANGELOG": "BC-069 CHANGELOG regen bypass (bump_version.py) — dev-only emergency",
+    "SKIP_CHANGELOG": "BC-155 verify-changelog.sh pre-push gate bypass (SH-063) — dev-only emergency",
     "BEACONRY_SKIP_FEATURE_COMPLETE": "BC-074 feature-completeness lint bypass — dev-only emergency",
     "BEACONRY_SKIP_DOGFOOD": "BC-082 dogfood-grype gate bypass — dev-only emergency",
     "BEACONRY_SKIP_BASE_IMAGES": "BC-083 verify-base-images bypass — dev-only emergency (air-gapped CI)",

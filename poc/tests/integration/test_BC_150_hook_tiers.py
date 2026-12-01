@@ -64,9 +64,10 @@ def test_hook_push_dry_run_resolves() -> None:
     out = _dry_run("hook-push")
     # PUSH_STEPS = lint check-docs verify-version-bumped verify-changelog
     # verify-feature-complete (BC-153 fast tier, <=20s). Beaconry's verify-*
-    # targets invoke `python -m poc.scripts.verify_<name>` (underscores), so
-    # match on the module form.
-    for marker in ("verify_version_bumped", "verify_changelog", "verify_feature_complete"):
+    # targets mostly invoke `python -m poc.scripts.verify_<name>` (underscores);
+    # verify-changelog is the exception (BC-155): it shells out to the
+    # fleet-canonical scripts/verify-changelog.sh (SH-063).
+    for marker in ("verify_version_bumped", "verify-changelog.sh", "verify_feature_complete"):
         assert marker in out, f"hook-push dry-run missing step marker '{marker}':\n{out}"
 
 
