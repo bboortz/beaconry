@@ -50,11 +50,11 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-push]
-      # BC-069: refuse pushes without a CHANGELOG entry for the current
-      # VERSION. Bypass with BEACONRY_SKIP_CHANGELOG=1 only in emergencies.
+      # BC-069/BC-155: refuse pushes without a CHANGELOG entry for the
+      # current VERSION. Bypass with SKIP_CHANGELOG=1 only in emergencies.
       - id: verify-changelog
         name: verify CHANGELOG entry (pre-push)
-        entry: .venv/bin/python -m poc.scripts.verify_changelog
+        entry: sh scripts/verify-changelog.sh
         language: system
         pass_filenames: false
         stages: [pre-push]
