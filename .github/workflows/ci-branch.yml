@@ -174,7 +174,7 @@ jobs:
           python-version: "3.12"
 
       - name: Verify CHANGELOG has entry for current VERSION
-        run: python -m poc.scripts.verify_changelog
+        run: sh scripts/verify-changelog.sh
 
       - name: Verify VERSION sync (/VERSION ↔ /poc/VERSION)
         run: python -m poc.scripts.verify_version_sync

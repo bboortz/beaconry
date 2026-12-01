@@ -4,6 +4,23 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.40] — 2026-12-01 — chore: standardize verify-changelog onto fleet canonical script
+
+### Changed
+
+- `make verify-changelog` now runs the shepherd fleet-canonical
+  `scripts/verify-changelog.sh` (SH-063) instead of the bespoke
+  `poc/scripts/verify_changelog.py` module (BC-069). Semantics widen
+  slightly: PASS when VERSION is documented via a stamped
+  `## [v<VERSION>]` heading OR a non-empty `## [Unreleased]` section
+  (beaconry itself always stamps per-version, so no practical change to
+  this repo's own release discipline). Bypass env renamed
+  `BEACONRY_SKIP_CHANGELOG=1` → `SKIP_CHANGELOG=1`.
+- `poc/scripts/verify_changelog.py` is retired; the BC-069 acceptance test
+  (`test_BC_069_release_toolchain.py`) now exercises
+  `scripts/verify-changelog.sh` as a subprocess instead of importing the
+  module directly. (BC-155)
+
 ## [v0.22.39] — 2026-12-01 — fix: BC-152 verify-index-status test isolation
 
 ### Fixed

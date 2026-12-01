@@ -138,3 +138,4 @@ Lifecycle: `draft → ready → in-progress → shipped`. Status matches each st
 | BC-150 | shipped     | hook-commit + hook-push fleet tiers (SH-042 mirror)                         | — (merged to dev)                   |
 | BC-151 | shipped     | check-docs fleet-tier wrapper (SH-055 mirror)                               | — (merged to dev)                   |
 | BC-152 | shipped     | verify-index-status drift check (SH-056 mirror)                             | feat/SH-056-verify-index-status     |
+| BC-155 | shipped     | Standardize verify-changelog onto fleet canonical script (SH-063)           | feat/BC-155-verify-changelog        |

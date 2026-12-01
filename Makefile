@@ -46,7 +46,7 @@ help:
 	@echo "  make verify-index-status        docs/stories/INDEX.md status column matches each story's frontmatter (BC-152 / SH-056)"
 	@echo "  make verify-version-sync        /VERSION ↔ /poc/VERSION + hardcoded-literal drift (BC-062)"
 	@echo "  make verify-version-bumped      pre-push: VERSION must bump relative to origin/dev (BC-062)"
-	@echo "  make verify-changelog           pre-push: CHANGELOG.md has entry for current VERSION (BC-069)"
+	@echo "  make verify-changelog           pre-push: CHANGELOG.md has entry for current VERSION (BC-069/BC-155, scripts/verify-changelog.sh)"
 	@echo "  make verify-feature-complete    shipped story must have fully-closed plan (no ❌/⚠️) (BC-074)"
 	@echo "  make smoke                      bash poc/demo.sh --smoke (non-interactive mock, CI)"
 	@echo ""
@@ -238,9 +238,12 @@ bump-auto:
 changelog:
 	$(PYTHON) -m poc.scripts.changelog
 
-# BC-069: pre-push lint — refuse pushes without a CHANGELOG entry for VERSION.
+# BC-069/BC-155: pre-push lint — refuse pushes without a CHANGELOG entry for
+# VERSION. Standardized onto the fleet-canonical SH-063 script (shepherd
+# scripts/verify-changelog.sh, copied verbatim) so beaconry runs the same
+# implementation as the rest of the fleet instead of a bespoke python module.
 verify-changelog:
-	$(PYTHON) -m poc.scripts.verify_changelog
+	@sh scripts/verify-changelog.sh
 
 # BC-074: refuse pushes where a shipped story has an incomplete plan.
 # Pairs each `docs/stories/BC-NNN-*.md` with status: shipped against its

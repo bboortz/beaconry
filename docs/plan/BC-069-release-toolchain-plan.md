@@ -174,7 +174,9 @@ pattern as `BEACONRY_SKIP_VERSION_BUMP`.
 | changelog without tag falls back to full-history dupe | unit | `test_BC_069_release_toolchain.py::test_changelog_without_tag_falls_back_to_full_history` | ✓ |
 | verify-changelog fails when VERSION missing from log | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_fails_on_missing_entry` | ✓ |
 | verify-changelog fails when CHANGELOG.md absent | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_fails_on_missing_file` | ✓ |
-| verify-changelog passes when VERSION matches | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_passes_when_matched` | ✓ |
+| verify-changelog passes when VERSION matches (stamped heading) | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_passes_on_stamped_heading` | ✓ |
+| verify-changelog passes on non-empty Unreleased section (BC-155, SH-063) | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_passes_on_nonempty_unreleased` | ✓ |
+| verify-changelog fails on empty Unreleased section (BC-155, SH-063) | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_fails_on_empty_unreleased` | ✓ |
 | verify-changelog bypass env short-circuits | unit | `test_BC_069_release_toolchain.py::test_verify_changelog_bypass_env` | ✓ |
 | CI yaml is syntactically valid | integration | `test_BC_069_release_toolchain.py::test_ci_yaml_parses` | ✓ |
 | CI yaml uses concurrency cancellation | integration | `test_BC_069_release_toolchain.py::test_ci_yaml_uses_concurrency_cancellation` | ✓ |
