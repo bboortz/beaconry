@@ -4,6 +4,21 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.39] — 2026-12-01 — fix: BC-152 verify-index-status test isolation
+
+### Fixed
+
+- `test_BC_152_verify_index_status.py::test_live_drift_detection` no longer
+  mutates the live `docs/stories/INDEX.md`. It patched the shared tracked file
+  (BC-000 → `draft`) and restored it in a `finally`, which raced any concurrent
+  reader — another pytest-xdist worker, or the nightly `make check-docs`
+  live-script step — so a reader catching the mutation window saw BC-000 as
+  `draft` and failed. That surfaced as a spurious `ci-nightly` failure in
+  `test_live_pass_on_clean_tree`. The drift test now builds an isolated
+  tmp-dir copy of the script + `docs/stories` tree and runs there, so no live
+  mutation exists to race. A concurrent-reader harness reproduced the drift
+  mid-mutation before the fix; after it the live file is never touched.
+
 ## [v0.22.38] — 2026-11-30 — chore: repin shepherd to v0.13.6-rc4
 
 ### Changed
