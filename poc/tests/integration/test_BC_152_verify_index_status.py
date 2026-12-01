@@ -9,8 +9,8 @@ check introduced by shepherd SH-056:
     - `verify-index-status:` target invokes the script
     - `check-docs` prereqs include `verify-index-status`
     - Live pass: running on current-tree returns 0 (clean)
-    - Live drift: flipping a shipped row's status in INDEX.md returns 1
-      with a specific mismatch message, and the row is restored
+    - Drift: flipping a shipped row's status to draft in an isolated copy
+      of the tree returns 1 with a specific mismatch message
 
 Covers:
     - CAP-S010: Fleet-tier verify-index-status drift check (shepherd SH-056)
@@ -21,16 +21,18 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
-import pytest
-
-# pytest-xdist parallel execution is beaconry's default. Two tests in this
-# module touch docs/stories/INDEX.md live (one reads it clean, one patches +
-# restores). Grouping pins them to the same worker so the patcher's restore
-# finishes before the clean reader runs.
-pytestmark = pytest.mark.xdist_group("BC_152_live_index_mutation")
+# pytest-xdist parallel execution is beaconry's default. The drift test used
+# to patch the live docs/stories/INDEX.md and restore it, which raced any
+# concurrent reader (another xdist worker, or the nightly's parallel
+# `make check-docs` live-script step) — a reader catching the mutation window
+# saw BC-000 as `draft` and failed spuriously. The drift test now runs against
+# an isolated tmp copy and never touches the live tree, so no live mutation
+# exists to race; the only remaining live-file access (the clean-tree reader)
+# is read-only and safe under any concurrency.
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MAKEFILE = REPO_ROOT / "Makefile"
@@ -134,15 +136,25 @@ def test_live_pass_on_clean_tree() -> None:
     assert "ok" in result.stdout, f"expected 'ok' in output, got: {result.stdout!r}"
 
 
-def test_live_drift_detection() -> None:
+def test_live_drift_detection(tmp_path: Path) -> None:
     """Flipping a shipped story's INDEX row to draft trips the script.
 
-    Picks BC-000 (always shipped, first row in the table) to minimise the
-    blast radius of a failed restore. The patch is in-process, reverted
-    in a `finally` block before any assertion, so a failure mid-test still
-    leaves the repo clean.
+    Runs against an isolated copy of the script + docs/stories tree under
+    tmp_path, never the live repo files. The live file is never mutated, so
+    this test cannot race concurrent readers (other xdist workers, or the
+    nightly's parallel `make check-docs` live-script step). Picks BC-000
+    (always shipped, first row in the table).
     """
-    original = INDEX.read_text()
+    # Build a faithful sandbox: the script resolves its root as <dir>/.. and
+    # only reads <root>/docs/stories, so this layout fully reproduces a run.
+    (tmp_path / "scripts").mkdir()
+    sandbox_script = tmp_path / "scripts" / "verify-index-status.sh"
+    shutil.copy2(SCRIPT, sandbox_script)
+    sandbox_script.chmod(0o755)
+    shutil.copytree(INDEX.parent, tmp_path / "docs" / "stories")
+    sandbox_index = tmp_path / "docs" / "stories" / "INDEX.md"
+
+    original = sandbox_index.read_text()
     # BC-000 is always shipped; flip its status column to `draft`.
     patched = re.sub(
         r"^(\| BC-000 \| )shipped(\s+\|)",
@@ -152,12 +164,14 @@ def test_live_drift_detection() -> None:
         flags=re.MULTILINE,
     )
     assert patched != original, "patch did not match BC-000 row — update the test"
+    sandbox_index.write_text(patched)
 
-    try:
-        INDEX.write_text(patched)
-        result = _run_script()
-    finally:
-        INDEX.write_text(original)
+    result = subprocess.run(
+        [str(sandbox_script)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
 
     assert result.returncode == 1, (
         f"expected rc=1 on drift, got rc={result.returncode}\n"
@@ -167,7 +181,3 @@ def test_live_drift_detection() -> None:
     assert "frontmatter says 'shipped'" in result.stdout, (
         f"expected specific mismatch message, got: {result.stdout!r}"
     )
-
-    # Belt-and-braces: assert restore actually worked so a later test doesn't
-    # inherit a broken tree.
-    assert INDEX.read_text() == original, "INDEX.md restore failed"
