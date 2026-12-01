@@ -1,41 +1,47 @@
 # Pre-commit framework — fast gates on commit, test suite on push.
 # Install both hook types with:  make install-hooks
 #
-# On commit  (staged files, fast): ruff + ruff format + pyright
-# On push    (full repo):          make check (fast tier — BC-148 2026-11-22)
-#                                  + verify-version-bumped + verify-changelog
-#                                  + verify-feature-complete
+# On commit  (staged files, fast): make hook-commit (SH-065 fleet tier —
+#                                  lint + secret-scan-staged over the diff)
+# On push    (full repo):          make hook-push (SH-064 fleet tier —
+#                                  lint + check-docs; check-docs pins
+#                                  verify-changelog + verify-feature-complete
+#                                  so they still run on every push)
 #
 # BC-148: pre-push swapped from `check-full` → `check` after 2026-11-22
 # observation that Docker-based compose tests inside check-full hit
-# Docker Hub rate limits during active sessions. `check` covers lint +
-# types + unit tests + all verify-* (BC-016/019/021/040/056/062/069/074).
+# Docker Hub rate limits during active sessions. BC-153/SH-064 later
+# repointed pre-push at the fleet-contract `make hook-push` fast tier.
 # The compose + real_tools marker-only suite from `check-full` runs in CI
 # (`make check-full` still invoked by workflow on dev push + nightly).
+#
+# SH-065: the commit-stage framework hooks (ruff/ruff-format/pyright) were
+# replaced by a single local `make hook-commit` hook, mirroring the
+# existing make-hook-push wiring, so the commit tier runs through the
+# fleet-contract Makefile tokens (COMMIT_STEPS) instead of bespoke
+# framework hooks. `type`/pyright moved to BRANCH_STEPS (ci-branch/CI).
 
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.1
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
-  - repo: https://github.com/RobertCraigie/pyright-python
-    rev: v1.1.408
-    hooks:
-      - id: pyright
-
   - repo: local
     hooks:
+      # SH-065: pre-commit runs the fleet-contract `make hook-commit` tier
+      # (COMMIT_STEPS = lint secret-scan-staged) — fast, static, scoped to
+      # the staged diff. Mirrors the existing make-hook-push wiring below.
+      - id: make-hook-commit
+        name: make hook-commit (pre-commit fast tier)
+        entry: bash -c 'source .venv/bin/activate && make hook-commit'
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
       # BC-153: pre-push runs the fleet-contract `make hook-push` tier
-      # (SH-042/SH-057), a <=20s fast gate: lint + check-docs +
-      # verify-version-bumped + verify-changelog + verify-feature-complete
-      # (~5s warm; `type`/pyright runs at commit + CI, not here). The unit suite (`make test`), `smoke`, and the
-      # Docker/compose verify-* scripts run in CI (ci-branch → make
-      # check-full) + nightly, per the dev-cycle contract (build + test in
-      # CI). Repointed from `make check` to satisfy shepherd-bump
-      # --verify-prepush, which now mandates the `make hook-push` tier.
+      # (SH-042/SH-057/SH-064), a fast gate: lint + check-docs (check-docs
+      # pins verify-changelog + verify-feature-complete so they still run
+      # on every push; `type`/pyright runs at CI, not here). The unit suite
+      # (`make test`), `smoke`, and the Docker/compose verify-* scripts run
+      # in CI (ci-branch → make check-full) + nightly, per the dev-cycle
+      # contract (build + test in CI). Repointed from `make check` to
+      # satisfy shepherd-bump --verify-prepush, which now mandates the
+      # `make hook-push` tier.
       - id: make-hook-push
         name: make hook-push (pre-push fast tier)
         entry: bash -c 'source .venv/bin/activate && make hook-push'
@@ -43,36 +49,28 @@ repos:
         pass_filenames: false
         stages: [pre-push]
       # BC-062: refuse pushes that don't bump VERSION. Bypass with
-      # BEACONRY_SKIP_VERSION_BUMP=1 only in emergencies.
+      # BEACONRY_SKIP_VERSION_BUMP=1 only in emergencies. Beaconry's own
+      # release gate — not one of the SH-066 mandatory check-docs members,
+      # so it stays as a standalone pre-push framework hook (dropped from
+      # PUSH_STEPS per the SH-064/SH-065/SH-066 convergence).
       - id: verify-version-bumped
         name: verify VERSION bumped (pre-push)
         entry: .venv/bin/python -m poc.scripts.verify_version_bumped
         language: system
         pass_filenames: false
         stages: [pre-push]
-      # BC-069/BC-155: refuse pushes without a CHANGELOG entry for the
-      # current VERSION. Bypass with SKIP_CHANGELOG=1 only in emergencies.
-      - id: verify-changelog
-        name: verify CHANGELOG entry (pre-push)
-        entry: sh scripts/verify-changelog.sh
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
-      # BC-074: refuse pushes where a shipped story has an incomplete plan.
-      # Bypass with BEACONRY_SKIP_FEATURE_COMPLETE=1 only in emergencies.
-      - id: verify-feature-complete
-        name: verify feature-complete (pre-push)
-        entry: .venv/bin/python -m poc.scripts.verify_feature_complete
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
 
-  # SH-059 — fleet gitleaks secret-scan gate (staged scan, both stages).
+  # SH-059 — fleet gitleaks secret-scan gate. SH-065: commit-stage coverage
+  # now comes from COMMIT_STEPS → secret-scan-staged (via make-hook-commit
+  # above), so `pre-commit` is dropped from this hook's stages to avoid a
+  # double scan on commit. Kept at `stages: [pre-push]` as the bypass
+  # safety net — it catches commits made with `git commit --no-verify`,
+  # since the push tier (`lint check-docs`) carries no secret-scan token.
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks-system
-        stages: [pre-commit, pre-push]
+        stages: [pre-push]
         # Upstream gitleaks-system OMITS pass_filenames (unlike the
         # `gitleaks` + `gitleaks-docker` ids), so pre-commit appends
         # staged filenames to `gitleaks git ... --staged`, which takes

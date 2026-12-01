@@ -53,22 +53,30 @@ def test_hook_push_declared_phony() -> None:
 
 def test_hook_commit_dry_run_resolves() -> None:
     out = _dry_run("hook-commit")
-    # Beaconry's COMMIT_STEPS = lint type. `lint` runs ruff + black; `type`
-    # runs pyright. Any one of these markers must appear.
-    assert re.search(r"ruff|black|pyright", out), (
-        f"hook-commit dry-run missing lint/type markers:\n{out}"
-    )
+    # SH-065: COMMIT_STEPS = lint secret-scan-staged. `lint` runs ruff +
+    # ruff format; `secret-scan-staged` runs gitleaks over the staged diff.
+    assert re.search(r"ruff|black", out), f"hook-commit dry-run missing lint marker:\n{out}"
+    assert "gitleaks" in out, f"hook-commit dry-run missing secret-scan-staged marker:\n{out}"
+    # SH-065: typecheck/tests/whole-repo verify chains are forbidden at
+    # commit tier — they run at push (via check-docs) or in ci-branch.
+    assert "pyright" not in out, f"hook-commit dry-run must not run pyright/type:\n{out}"
 
 
 def test_hook_push_dry_run_resolves() -> None:
     out = _dry_run("hook-push")
-    # PUSH_STEPS = lint check-docs verify-version-bumped verify-changelog
-    # verify-feature-complete (BC-153 fast tier, <=20s). Beaconry's verify-*
-    # targets mostly invoke `python -m poc.scripts.verify_<name>` (underscores);
-    # verify-changelog is the exception (BC-155): it shells out to the
-    # fleet-canonical scripts/verify-changelog.sh (SH-063).
-    for marker in ("verify_version_bumped", "verify-changelog.sh", "verify_feature_complete"):
+    # SH-064/SH-065/SH-066: PUSH_STEPS = lint check-docs. The standalone
+    # verify-version-bumped/verify-changelog/verify-feature-complete tokens
+    # were stripped from PUSH_STEPS; verify-changelog and
+    # verify-feature-complete now reach push only via the check-docs
+    # wrapper (SH-066 §7 resolution — beaconry pins verify-feature-complete
+    # into check-docs). verify-version-bumped stays a standalone pre-push
+    # framework hook (beaconry's release gate), so it does NOT appear here.
+    for marker in ("verify-changelog.sh", "verify_feature_complete"):
         assert marker in out, f"hook-push dry-run missing step marker '{marker}':\n{out}"
+    assert "verify_version_bumped" not in out, (
+        f"hook-push dry-run must not run verify_version_bumped (SH-064 — stripped from "
+        f"PUSH_STEPS, kept only as a standalone pre-push framework hook):\n{out}"
+    )
 
 
 def test_check_fast_alias_target_exists() -> None:

@@ -1,4 +1,4 @@
-.PHONY: help lint format type test check check-docs check-full demo smoke clean cleanup install-hooks verify-traceability verify-dockerfile-health-copy verify-dockerfile-sources verify-pinned-versions verify-base-images verify-memory-drift verify-compose-env-propagation verify-compose-memory-limits verify-docs-drift verify-docs-layout verify-evidence-pointers verify-per-file-coverage verify-variables verify-install-doc verify-index-status verify-version-sync verify-version-bumped verify-changelog verify-feature-complete bump-patch bump-minor bump-major bump-auto changelog findings status audit soak metrics verify-integrity test-e2e live-rebuild live-status scan set-status test-scenarios test-cli dogfood-scan dogfood-sbom test-cold-start perf perf-seed
+.PHONY: help lint format type test check check-docs check-full demo smoke clean cleanup install-hooks verify-traceability verify-dockerfile-health-copy verify-dockerfile-sources verify-pinned-versions verify-base-images verify-memory-drift verify-compose-env-propagation verify-compose-memory-limits verify-docs-drift verify-docs-layout verify-evidence-pointers verify-per-file-coverage verify-variables verify-install-doc verify-index-status verify-version-sync verify-version-bumped verify-changelog verify-feature-complete secret-scan-staged bump-patch bump-minor bump-major bump-auto changelog findings status audit soak metrics verify-integrity test-e2e live-rebuild live-status scan set-status test-scenarios test-cli dogfood-scan dogfood-sbom test-cold-start perf perf-seed
 
 # Prefer the project venv (`python -m venv .venv`) when it exists so `make
 # test` / `make check` work without the user having to `source .venv/bin/activate`
@@ -48,6 +48,7 @@ help:
 	@echo "  make verify-version-bumped      pre-push: VERSION must bump relative to origin/dev (BC-062)"
 	@echo "  make verify-changelog           pre-push: CHANGELOG.md has entry for current VERSION (BC-069/BC-155, scripts/verify-changelog.sh)"
 	@echo "  make verify-feature-complete    shipped story must have fully-closed plan (no ❌/⚠️) (BC-074)"
+	@echo "  make secret-scan-staged         gitleaks over the staged diff (commit-tier secret scan, SH-065)"
 	@echo "  make smoke                      bash poc/demo.sh --smoke (non-interactive mock, CI)"
 	@echo ""
 	@echo "Version management (BC-062, BC-069):"
@@ -250,6 +251,14 @@ verify-changelog:
 # plan's shipping-evidence table; fails on open ❌ / ⚠️ rows.
 verify-feature-complete:
 	$(PYTHON) -m poc.scripts.verify_feature_complete
+
+# SH-065: commit-tier staged secret scan — the fleet-standard mandatory
+# member of COMMIT_STEPS. Bounded by the staged diff (fast, ~15s budget),
+# distinct from the full-repo `secret-scan` variant some repos ship. Fails
+# closed if gitleaks is not installed.
+secret-scan-staged:
+	@command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan-staged: gitleaks not installed — https://github.com/gitleaks/gitleaks#installing"; exit 1; }
+	@gitleaks git . --staged --redact --no-banner
 
 # BC-069: operator soak check — scan audit.log for error events + anomaly
 # threshold signals (BC-075) in the last 24h (BC-074 window). Returns
@@ -490,8 +499,8 @@ release-artifacts: ; @true
 # SH-055: BRANCH_STEPS sourced from the fleet-tier block below (see
 # hook-push / PUSH_STEPS). Declared here with its default so the
 # `ci-branch:` prereq expansion sees a non-empty value at parse time.
-BRANCH_STEPS ?= lint test check-docs
-ci-branch:  $(BRANCH_STEPS)      # 5-min PR gate: lint + test + check-docs
+BRANCH_STEPS ?= lint type test check-docs
+ci-branch:  $(BRANCH_STEPS)      # 5-min PR gate: lint + type + test + check-docs
 ci-patch:   smoke           # post-merge smoke
 
 # ci-release-promote: fast-forward main to dev + tag from VERSION (SH-029).
@@ -519,36 +528,45 @@ ci-nightly: ci-nightly-body
 ci-nightly-body: check      # nightly: full gate (lint + type + 15+ verify scripts + smoke)
 
 # ---------------------------------------------------------------------------
-# SH-042 / SH-057 — fleet-wide hook-commit / hook-push tier wrappers.
-# See shepherd docs/specs/dev-cycle-contract.md for the mapping.
+# SH-042 / SH-057 / SH-065 — fleet-wide hook-commit / hook-push tier wrappers.
+# See shepherd docs/specs/dev-cycle-contract.md and
+# docs/plan/HANDOFF-hook-tier-content-alignment.md for the mapping.
 # Budgets: hook-commit ~15 s, hook-push <=20 s (hard ceiling).
 #
-# hook-push (BC-153) runs a fast static + docs + push-invariant gate —
-# NOT the heavy `check`. `type` (pyright, ~10s) is deliberately excluded:
-# it already runs at commit stage (COMMIT_STEPS) and in CI, and including
-# it pushes the tier past the 20s ceiling on a cold cache. The full unit
-# suite (`test`, ~2 min), `smoke`, and the Docker/compose verify-* scripts
-# run in CI (`ci-branch` → `make check-full`) + nightly, per the contract
-# ("build + test run in CI"). Measured push tier ~5s warm / <10s cold
-# (lint .04s + check-docs ~4s + 3 verify invariants ~0.2s).
+# SH-065: COMMIT_STEPS is now `lint secret-scan-staged` — fast, static,
+# scoped to the staged diff. `type` (pyright, ~10s) moved to BRANCH_STEPS;
+# it already runs in CI (ci-branch) and would blow the 15s commit budget.
+# `secret-scan-staged` is the fleet-mandatory staged gitleaks scan.
+#
+# hook-push (BC-153 / SH-064) runs a fast static + docs gate — NOT the
+# heavy `check`. `type`/pyright and the full unit suite (`test`, ~2 min),
+# `smoke`, and the Docker/compose verify-* scripts run in CI (`ci-branch`)
+# + nightly, per the contract ("build + test run in CI"). The standalone
+# `verify-version-bumped`, `verify-changelog`, `verify-feature-complete`
+# tokens were stripped from PUSH_STEPS (SH-064/SH-066): `verify-changelog`
+# and `verify-feature-complete` are pinned into `check-docs` so they still
+# run on every push via the wrapper; `verify-version-bumped` remains
+# enforced only via its standalone pre-push framework hook (not a
+# mandatory check-docs member — beaconry's own release gate). Measured
+# push tier ~5s warm / <10s cold (lint .04s + check-docs ~4s).
 #
 # `check-fast` stays an alias for the full `check` for non-hook callers;
 # PUSH_STEPS deliberately no longer references it.
 # ---------------------------------------------------------------------------
 .PHONY: hook-commit hook-push check-fast
 check-fast: check
-COMMIT_STEPS ?= lint type
-PUSH_STEPS   ?= lint check-docs verify-version-bumped verify-changelog verify-feature-complete
+COMMIT_STEPS ?= lint secret-scan-staged
+PUSH_STEPS   ?= lint check-docs
 # BRANCH_STEPS is declared earlier (next to `ci-branch:`) so its default
 # is visible when the rule's prereqs are expanded at parse time.
 hook-commit: $(COMMIT_STEPS)
 hook-push:   $(PUSH_STEPS)
 
-# SH-055 — fleet-wide check-docs wrapper (shepherd ref: PR #58).
+# SH-055 / SH-066 — fleet-wide check-docs wrapper (shepherd ref: PR #58).
 # Thin delegate over beaconry's existing doc/version drift gates. Wired into
 # PUSH_STEPS + BRANCH_STEPS so stale docs are caught before a push lands and
 # again in CI on PR.
-check-docs: verify-docs-drift verify-docs-layout verify-version-sync verify-evidence-pointers verify-traceability verify-install-doc verify-index-status
+check-docs: verify-docs-drift verify-docs-layout verify-version-sync verify-evidence-pointers verify-traceability verify-install-doc verify-index-status verify-changelog verify-feature-complete
 
 # SH-056 — INDEX.md status column must match each story's frontmatter.
 # Shepherd-equivalent script, byte-identical copy (scripts/verify-index-status.sh).
