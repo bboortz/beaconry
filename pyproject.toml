@@ -22,7 +22,7 @@ dependencies = [
 beaconry = "poc.scripts.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 # Explicit list bypasses setuptools flat-layout detection (which fires when
