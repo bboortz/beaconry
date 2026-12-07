@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 dependencies = [
     # BC-070: operator CLI (`beaconry status` / `beaconry findings` / …) uses:
     "pyyaml>=6.0",     # CliConfig reads ~/.config/beaconry/cli.yml
-    "requests>=2.31",  # scout + CLI HTTP paths
+    "requests>=2.34.2",  # scout + CLI HTTP paths
 ]
 
 # BC-070: register the operator CLI entry point. `pip install -e .` makes
