@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.45] — 2026-12-24 — fix: make the database migration atomic
+
+### Fixed
+
+- `init_db()` could fail with `duplicate column name` when two processes opened the same database at once.
+  The migration now runs in one locked transaction, so starts take turns and an interrupted upgrade rolls back.
+- Parallel test workers no longer share one database, and BC-001 tests use their own. Both made BC-001 fail at random.
+
 ## [v0.22.44] — 2026-12-24 — docs: load Claude memory files on demand
 
 ### Changed

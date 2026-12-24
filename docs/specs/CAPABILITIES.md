@@ -1422,10 +1422,11 @@ Enforcement: `poc/scripts/verify_traceability.py` runs as part of `make check`. 
 - **type:** technical
 - **status:** active
 - **origin:** BC-062
-- **description:** `EXPECTED_SCHEMA_VERSION = 2` constant in hub. `init_db` reads `PRAGMA user_version`: 0 (fresh/legacy) or < EXPECTED → runs forward migrations idempotently and stamps PRAGMA on success. `> EXPECTED` → raises `SchemaTooNew` and refuses to boot (prevents silent data corruption from running old code against newer-shaped DB).
+- **description:** `EXPECTED_SCHEMA_VERSION = 2` constant in hub. `init_db` reads `PRAGMA user_version`: 0 (fresh/legacy) or < EXPECTED → runs forward migrations idempotently and stamps PRAGMA on success. `> EXPECTED` → raises `SchemaTooNew` and refuses to boot (prevents silent data corruption from running old code against newer-shaped DB). The whole migration runs in one `BEGIN IMMEDIATE` transaction, so concurrent starts serialise and an interrupted migration rolls back.
 - **supports:** CAP-B045
 - **verified by:**
   - `poc/tests/integration/test_BC_062_versioning.py`
+  - `poc/tests/unit/test_init_db_concurrency.py`
 
 ### CAP-T127: make status VERSION column + mismatch warning
 - **type:** technical

@@ -12,7 +12,18 @@ Covers:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def own_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests that reload `hub` can leave it pointing at their own database."""
+    import hub
+
+    monkeypatch.setattr(hub, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(hub, "DB_PATH", tmp_path / "beaconry.db")
 
 
 @pytest.fixture
