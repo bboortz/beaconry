@@ -5,12 +5,21 @@ Goal: compress "CVE published → infrastructure patched and verified" from days
 
 Full design: `docs/specs/DESIGN.md`
 
-@memory/design-decisions.md
-@memory/docker-standard.md
-@memory/health-checks.md
-@memory/telegram-patterns.md
 @memory/code-quality.md
 @memory/workflow.md
+
+## Read on demand
+
+The files below are **not** loaded at launch (`@imports` are, and cost context in every
+session). Read the matching one first; `.claude/rules/` repeats the pointer when you open
+a matching path.
+
+| Read | Before you |
+|---|---|
+| `memory/design-decisions.md` | change urgency tiers, auto-fix trust, canary ring or product scope |
+| `memory/docker-standard.md` | edit a Dockerfile or compose file |
+| `memory/health-checks.md` | add a container or touch a health endpoint |
+| `memory/telegram-patterns.md` | edit the bot, its notifications or callbacks |
 
 ---
 

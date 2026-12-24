@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.44] — 2026-12-24 — docs: load Claude memory files on demand
+
+### Changed
+
+- Claude Code context diet: `CLAUDE.md` now imports only the core `memory/` files; the rest are read on
+  demand through an index table and path-scoped `.claude/rules/`. `@imports` load in full at launch, so this
+  cuts per-session project context from about 40 KB to 19 KB. `memory/*.md` is unchanged.
+
 ## [v0.22.43] — 2026-12-07 — chore: repin shepherd to v0.13.6-rc10
 
 ### Changed
