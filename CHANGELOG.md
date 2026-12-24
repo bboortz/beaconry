@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.48] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc12
+
+### Changed
+
+- Repinned the shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc12` (`7d8db30`). From this version on, the pin also selects shepherd's scripts;
+  before, they always came from shepherd's `dev` branch.
+
 ## [v0.22.47] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc11
 
 ### Changed
