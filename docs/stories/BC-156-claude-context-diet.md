@@ -1,7 +1,7 @@
 ---
 id: BC-156
 title: Claude context diet — core memory at launch, the rest on demand
-status: in-progress
+status: shipped
 created: 2026-12-24
 branch: docs/claude-context-diet
 plan: docs/plan/BC-156-claude-context-diet-plan.md

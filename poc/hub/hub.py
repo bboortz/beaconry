@@ -940,7 +940,22 @@ def record_scout_post(  # noqa: PLR0913 — BC-092 added role; grew over time wi
 
 
 def init_db() -> None:
-    con = sqlite3.connect(DB_PATH)
+    """Create or migrate the schema as one locked transaction.
+
+    BEGIN IMMEDIATE takes the write lock before anything is read, so two
+    processes starting on the same DB migrate one after the other, and an
+    interrupted migration rolls back instead of leaving a partial schema.
+    """
+    with contextlib.closing(sqlite3.connect(DB_PATH)) as con:
+        # No implicit transactions: only our BEGIN / COMMIT count (as in BC-114).
+        con.isolation_level = None
+        con.execute("BEGIN IMMEDIATE")
+        _migrate_schema(con)
+        con.execute("COMMIT")
+
+
+def _migrate_schema(con: sqlite3.Connection) -> None:
+    """Bring the schema up to date. The caller owns the transaction."""
     # BC-062: schema-version bookkeeping. SQLite's built-in PRAGMA
     # user_version is zero for fresh DBs and pre-BC-062 DBs; we migrate
     # both forward. Refuse to boot if the DB is at a higher version
@@ -948,7 +963,6 @@ def init_db() -> None:
     # a silent-corruption hazard.
     current_schema = con.execute("PRAGMA user_version").fetchone()[0]
     if current_schema > EXPECTED_SCHEMA_VERSION:
-        con.close()
         raise SchemaTooNew(
             f"beaconry DB is at schema version {current_schema} but this hub "
             f"supports up to {EXPECTED_SCHEMA_VERSION}. Upgrade the hub binary "
@@ -1194,8 +1208,6 @@ def init_db() -> None:
     con.execute("CREATE INDEX IF NOT EXISTS idx_audit_finding ON audit_index(finding_id)")
     # BC-062: stamp the DB with the schema version we just migrated to.
     con.execute(f"PRAGMA user_version = {EXPECTED_SCHEMA_VERSION}")
-    con.commit()
-    con.close()
 
 
 def save_finding(f: Finding, *, now_ts: int | None = None) -> bool:

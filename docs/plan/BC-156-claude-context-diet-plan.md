@@ -119,7 +119,7 @@ until they are restarted.
 | A session starts with core context only | integration | `test_BC_156_claude_context_diet.py::test_only_core_memory_is_imported_at_launch`, `test_BC_156_claude_context_diet.py::test_launch_context_is_within_budget` | ✓ |
 | Safety invariants are present without opening a file | integration | `test_BC_156_claude_context_diet.py::test_safety_invariants_stay_in_launch_context[read-only forever]` | ✓ |
 | Opening a file points at the matching memory (globs) | integration | `test_BC_156_claude_context_diet.py::test_every_container_file_points_at_container_memory`, `test_BC_156_claude_context_diet.py::test_source_file_points_at_its_memory[poc/hub/hub.py-expected0]` | ✓ |
-| Opening a file points at the matching memory (live session) | live | Open. Start a session in a normal checkout, read `poc/hub/hub.py`, confirm in `/context` that `.claude/rules/hub.md` loaded | ⚠️ |
+| Opening a file points at the matching memory (live session) | live | Verified 2026-12-24 on `dev` at `45b4a1c` with an `InstructionsLoaded` hook: only `CLAUDE.md`, `workflow.md` and `code-quality.md` loaded from the repo at launch, and all six rules loaded on `path_glob_match` | ✓ |
 | Drift is blocked | unit + integration | `test_verify_claude_context.py::test_orphaned_memory_file_is_flagged`, `test_verify_claude_context.py::test_dead_glob_is_flagged`, `test_BC_156_claude_context_diet.py::test_guard_is_wired_into_gate[check-docs]` | ✓ |
 | Self-consistency: the repo passes its own new gate | integration | `test_BC_156_claude_context_diet.py::test_live_repo_is_clean` | ✓ |
 | Memory drift pattern added if this story deprecates documented behavior | N/A | N/A — no documented behavior deprecated | ✓ |
