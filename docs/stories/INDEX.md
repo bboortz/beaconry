@@ -139,4 +139,4 @@ Lifecycle: `draft → ready → in-progress → shipped`. Status matches each st
 | BC-151 | shipped     | check-docs fleet-tier wrapper (SH-055 mirror)                               | — (merged to dev)                   |
 | BC-152 | shipped     | verify-index-status drift check (SH-056 mirror)                             | feat/SH-056-verify-index-status     |
 | BC-155 | shipped     | Standardize verify-changelog onto fleet canonical script (SH-063)           | feat/BC-155-verify-changelog        |
-| BC-156 | in-progress | Claude context diet — core memory at launch, the rest on demand             | docs/claude-context-diet            |
+| BC-156 | shipped     | Claude context diet — core memory at launch, the rest on demand             | docs/claude-context-diet            |

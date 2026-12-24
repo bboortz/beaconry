@@ -4,6 +4,12 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.46] — 2026-12-24 — docs: close BC-156
+
+### Documentation
+
+- BC-156 (Claude context diet) is `shipped`. A live session confirmed that all six path-scoped rules load.
+
 ## [v0.22.45] — 2026-12-24 — fix: make the database migration atomic
 
 ### Fixed
