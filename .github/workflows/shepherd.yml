@@ -14,7 +14,7 @@ permissions:
   issues: write
 jobs:
   agent:
-    uses: bboortz/shepherd/.github/workflows/reusable-shepherd.yml@7d8db30b0151b19e077e30c0e3a0a9952b274067
+    uses: bboortz/shepherd/.github/workflows/reusable-shepherd.yml@0c524c4c0d7402ca1693632a9b88c579af6c915a
     with:
       base_branch: dev
     secrets:

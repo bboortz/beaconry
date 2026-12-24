@@ -4,6 +4,13 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.49] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc13
+
+### Security
+
+- Repinned the shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc13` (`0c524c4`). Closes ways for a crafted fix diff to run code after the sandbox or get past the file and size limits (bboortz/shepherd#96).
+
 ## [v0.22.48] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc12
 
 ### Changed
