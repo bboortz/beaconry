@@ -2549,3 +2549,12 @@ Enforcement: `poc/scripts/verify_traceability.py` runs as part of `make check`. 
 - **description:** `docs/specs/` holds specifications (`DESIGN.md`, `CAPABILITIES.md`, `LIFECYCLE.md`, `METRICS.md`, `VARIABLES.md`, `INSTALL.md`) + `_template.md` + `INDEX.md`. `docs/plan/` + `docs/stories/` carry per-feature plans and operator-scenario stories (unchanged). `docs/operations/` is kept distinct — runbooks are do-this-when-X, not reference. `verify-docs-layout` refuses any `.md` at `docs/` top-level other than `README.md`, and asserts `docs/specs/_template.md` + `docs/specs/INDEX.md` are present. DESIGN.md was moved from repo root into `docs/specs/DESIGN.md` for symmetry.
 - **verified by:**
   - `poc/tests/integration/test_BC_147_docs_specs_layout.py`
+
+### CAP-D002: Claude context — core memory at launch, the rest on demand
+- **type:** technical
+- **status:** active
+- **origin:** BC-156. `@imports` in `CLAUDE.md` load in full at launch, so importing all of `memory/` cost every session about 40 KB.
+- **description:** `CLAUDE.md` imports only `code-quality.md` and `workflow.md` and states the safety invariants inline. Every other `memory/` file has a row in the `Read on demand` table and a path-scoped pointer in `.claude/rules/`. `make verify-claude-context` (in `check` and `check-docs`) fails on unreachable memory files, dangling references, dead or unscoped rule globs, and a launch context above 24,000 bytes.
+- **verified by:**
+  - `poc/tests/integration/test_BC_156_claude_context_diet.py`
+  - `poc/tests/unit/test_verify_claude_context.py`

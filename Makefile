@@ -1,4 +1,4 @@
-.PHONY: help lint format type test check check-docs check-full demo smoke clean cleanup install-hooks verify-traceability verify-dockerfile-health-copy verify-dockerfile-sources verify-pinned-versions verify-base-images verify-memory-drift verify-compose-env-propagation verify-compose-memory-limits verify-docs-drift verify-docs-layout verify-evidence-pointers verify-per-file-coverage verify-variables verify-install-doc verify-index-status verify-version-sync verify-version-bumped verify-changelog verify-feature-complete secret-scan-staged bump-patch bump-minor bump-major bump-auto changelog findings status audit soak metrics verify-integrity test-e2e live-rebuild live-status scan set-status test-scenarios test-cli dogfood-scan dogfood-sbom test-cold-start perf perf-seed
+.PHONY: help lint format type test check check-docs check-full demo smoke clean cleanup install-hooks verify-traceability verify-dockerfile-health-copy verify-dockerfile-sources verify-pinned-versions verify-base-images verify-memory-drift verify-compose-env-propagation verify-compose-memory-limits verify-docs-drift verify-docs-layout verify-claude-context verify-evidence-pointers verify-per-file-coverage verify-variables verify-install-doc verify-index-status verify-version-sync verify-version-bumped verify-changelog verify-feature-complete secret-scan-staged bump-patch bump-minor bump-major bump-auto changelog findings status audit soak metrics verify-integrity test-e2e live-rebuild live-status scan set-status test-scenarios test-cli dogfood-scan dogfood-sbom test-cold-start perf perf-seed
 
 # Prefer the project venv (`python -m venv .venv`) when it exists so `make
 # test` / `make check` work without the user having to `source .venv/bin/activate`
@@ -39,6 +39,7 @@ help:
 	@echo "  make verify-compose-memory-limits       every beaconry service in compose has hard mem + CPU caps (BC-141)"
 	@echo "  make verify-docs-drift          Makefile help + README match code enumerations (BC-016)"
 	@echo "  make verify-docs-layout         docs/ three-folder layout — no stray .md at top-level (BC-147)"
+	@echo "  make verify-claude-context      CLAUDE.md launch budget + every memory/ file reachable on demand (BC-156)"
 	@echo "  make verify-evidence-pointers   plan shipping-evidence pointers resolve to real tests (BC-019)"
 	@echo "  make verify-per-file-coverage   every file ≥ 65% coverage (or allowlisted with reason)"
 	@echo "  make verify-variables           VARIABLES.md ↔ code ↔ .env.example ↔ docker-compose.yml drift (BC-039 + BC-040)"
@@ -175,6 +176,11 @@ verify-docs-drift:
 verify-docs-layout:
 	$(PYTHON) -m poc.scripts.verify_docs_layout
 
+# BC-156: CLAUDE.md imports stay within the launch budget; every other
+# memory/ file has an on-demand table row and a live .claude/rules/ pointer.
+verify-claude-context:
+	$(PYTHON) -m poc.scripts.verify_claude_context
+
 verify-evidence-pointers:
 	$(PYTHON) -m poc.scripts.verify_evidence_pointers
 
@@ -281,7 +287,7 @@ metrics:
 verify-integrity:
 	$(PYTHON) -m poc.scripts.verify_integrity $(ARGS)
 
-check: lint type test verify-per-file-coverage verify-traceability verify-dockerfile-health-copy verify-dockerfile-sources verify-pinned-versions verify-base-images verify-memory-drift verify-compose-env-propagation verify-compose-memory-limits verify-docs-drift verify-docs-layout verify-evidence-pointers verify-variables verify-install-doc verify-version-sync verify-changelog verify-feature-complete smoke
+check: lint type test verify-per-file-coverage verify-traceability verify-dockerfile-health-copy verify-dockerfile-sources verify-pinned-versions verify-base-images verify-memory-drift verify-compose-env-propagation verify-compose-memory-limits verify-docs-drift verify-docs-layout verify-claude-context verify-evidence-pointers verify-variables verify-install-doc verify-version-sync verify-changelog verify-feature-complete smoke
 	@echo ""
 	@echo "✓ Fast tier (make check) passed"
 
@@ -566,7 +572,7 @@ hook-push:   $(PUSH_STEPS)
 # Thin delegate over beaconry's existing doc/version drift gates. Wired into
 # PUSH_STEPS + BRANCH_STEPS so stale docs are caught before a push lands and
 # again in CI on PR.
-check-docs: verify-docs-drift verify-docs-layout verify-version-sync verify-evidence-pointers verify-traceability verify-install-doc verify-index-status verify-changelog verify-feature-complete
+check-docs: verify-docs-drift verify-docs-layout verify-claude-context verify-version-sync verify-evidence-pointers verify-traceability verify-install-doc verify-index-status verify-changelog verify-feature-complete
 
 # SH-056 — INDEX.md status column must match each story's frontmatter.
 # Shepherd-equivalent script, byte-identical copy (scripts/verify-index-status.sh).
