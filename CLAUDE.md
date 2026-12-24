@@ -5,12 +5,30 @@ Goal: compress "CVE published → infrastructure patched and verified" from days
 
 Full design: `docs/specs/DESIGN.md`
 
-@memory/design-decisions.md
-@memory/docker-standard.md
-@memory/health-checks.md
-@memory/telegram-patterns.md
 @memory/code-quality.md
 @memory/workflow.md
+
+## Read on demand
+
+The files below are **not** loaded at launch (`@imports` are, and cost context in every
+session). Read the matching one first; `.claude/rules/` repeats the pointer when you open
+a matching path. A new `memory/` file needs a row here and a rule (`make verify-claude-context`).
+
+| Read | Before you |
+|---|---|
+| `memory/design-decisions.md` | change urgency tiers, auto-fix trust, canary ring or product scope |
+| `memory/docker-standard.md` | edit a Dockerfile or compose file |
+| `memory/health-checks.md` | add a container or touch a health endpoint |
+| `memory/telegram-patterns.md` | edit the bot, its notifications or callbacks |
+
+## Safety invariants
+
+These hold for every plan and edit, whether or not you have read the file behind them.
+
+- Scout is read-only forever. Only the hub's executor adapters run fixes.
+- Never fix hosts in parallel. Canary ring: workstation → staging → production.
+- No auto-fix without a rollback point taken first and a passing health check after.
+- `/livez` checks no dependencies (restart loops). Compose healthchecks probe `/readyz`.
 
 ---
 
@@ -31,6 +49,7 @@ docs/              — three-folder layout (BC-147): one class per subdirectory
   plan/            — per-feature plan docs (BC-NNN-<slug>-plan.md) + _template
   operations/      — runbooks (step-by-step playbooks, distinct from specs)
 memory/            — persistent context for Claude sessions
+.claude/rules/     — path-scoped pointers into memory/ (BC-156)
 ```
 
 ---
