@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.52] — 2026-12-25 — chore: repin shepherd to v0.13.6-rc14
+
+### Security
+
+- Repinned the shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc14` (`af454e3`). The auto-merge gates now judge an agent PR from trusted data: only version changes of npm packages
+  already in use can merge on their own, everything else needs a human (bboortz/shepherd#99).
+
 ## [v0.22.51] — 2026-12-25 — fix(ci): pass shepherd-gates event fields via env
 
 ### Security
