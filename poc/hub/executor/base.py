@@ -37,11 +37,6 @@ class ExecutionResult:
 
 class ExecutorPlugin(ABC):
     @abstractmethod
-    def can_handle(self, finding: Finding) -> bool:
-        """Return True if this executor can remediate this finding."""
-        ...
-
-    @abstractmethod
     async def execute(self, finding: Finding) -> ExecutionResult:
         """Execute the remediation. Returns result."""
         ...

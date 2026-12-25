@@ -1,7 +1,6 @@
 """Unit tests for executor dispatch logic.
 
 Covers:
-    - CAP-T006: Executor dispatcher picks the first matching adapter
     - CAP-T007: DockerAdapter in MOCK mode spawns no subprocess
     - CAP-T030: DockerAdapter.execute pulls same-track tag with a :rollback safety tag before pulling
     - CAP-T046: DockerAdapter preserves the source_ref tag on pull (no silent :latest jump)
@@ -30,26 +29,6 @@ def _finding(source_type: str, source_ref: str = "nginx:1.24") -> Finding:
         source_ref=source_ref,
         description="",
     )
-
-
-def test_docker_adapter_claims_docker_findings() -> None:
-    assert DockerAdapter().can_handle(_finding("docker")) is True
-    assert DockerAdapter().can_handle(_finding("alpm")) is False
-    assert DockerAdapter().can_handle(_finding("python")) is False
-
-
-def test_manual_adapter_is_a_fallback_for_everything() -> None:
-    adapter = ManualAdapter()
-    for stype in ("docker", "alpm", "python", "unknown"):
-        assert adapter.can_handle(_finding(stype)) is True
-
-
-def test_dispatcher_picks_first_matching_adapter() -> None:
-    executors = [DockerAdapter(), ManualAdapter()]
-    docker_finding = _finding("docker")
-    pkg_finding = _finding("alpm")
-    assert next(e for e in executors if e.can_handle(docker_finding)).__class__ is DockerAdapter
-    assert next(e for e in executors if e.can_handle(pkg_finding)).__class__ is ManualAdapter
 
 
 def test_docker_adapter_describe_preserves_tag() -> None:

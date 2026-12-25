@@ -11,9 +11,6 @@ from .docker_adapter import _resolve_pull_target
 
 
 class ManualAdapter(ExecutorPlugin):
-    def can_handle(self, finding: Finding) -> bool:
-        return True  # handles anything as the fallback
-
     def describe(self, finding: Finding) -> str:
         if finding.source_type == "alpm":
             return f"sudo pacman -Syu {finding.package}"
