@@ -231,15 +231,15 @@ Enforcement: `poc/scripts/verify_traceability.py` runs as part of `make check`. 
 - **verified by:**
   - `poc/tests/unit/test_urgency.py`
 
-### CAP-T006: Executor dispatcher picks the first matching adapter
+### CAP-T006: Executor dispatcher picks the first matching adapter (DEPRECATED, superseded by CAP-T137 in BC-066)
 - **type:** technical
-- **status:** active
-- **origin:** BC-001
+- **status:** deprecated
+- **origin:** BC-001; superseded by CAP-T137 in BC-066
 - **design:** DESIGN.md § Remediation as a first-class citizen
-- **description:** `can_handle(finding)` filters adapters; `next()` picks the first match. DockerAdapter claims `source_type="docker"`; ManualAdapter is the universal fallback.
-- **supports:** CAP-B002
+- **description:** Historical: `can_handle(finding)` filtered adapters and `next()` picked the first match. BC-066 replaced per-finding dispatch with one `EXECUTOR` chosen by `BEACONRY_EXECUTOR` (CAP-T137); `ExecutorPlugin.can_handle` and the adapters' implementations are deleted. Kept here for traceability; no code references.
+- **supports:** (none — superseded)
 - **verified by:**
-  - `poc/tests/unit/test_executor_dispatch.py`
+  - (none — code deleted; retained as historical marker)
 
 ### CAP-T007: DockerAdapter in MOCK mode spawns no subprocess
 - **type:** technical

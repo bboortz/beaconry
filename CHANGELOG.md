@@ -4,6 +4,17 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.50] — 2026-12-25 — refactor: drop dead can_handle dispatch API
+
+### Removed
+
+- `ExecutorPlugin.can_handle` and its `DockerAdapter` / `ManualAdapter`
+  implementations. BC-066 made the executor a single policy choice
+  (`BEACONRY_EXECUTOR`); since then the hub never calls `can_handle`. The three
+  unit tests that exercised it, one of which built its own `next(...)`
+  dispatcher, are removed with it. No behaviour change.
+- `CAP-T006` (first-match dispatcher) is marked deprecated, superseded by `CAP-T137`.
+
 ## [v0.22.49] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc13
 
 ### Security

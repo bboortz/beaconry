@@ -81,9 +81,6 @@ def _resolve_pull_target(source_ref: str) -> tuple[str, str]:
 
 
 class DockerAdapter(ExecutorPlugin):
-    def can_handle(self, finding: Finding) -> bool:
-        return finding.source_type == "docker"
-
     def describe(self, finding: Finding) -> str:
         _, pull_target = _resolve_pull_target(finding.source_ref)
         return f"docker pull {pull_target}"
