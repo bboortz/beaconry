@@ -4,6 +4,17 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.51] — 2026-12-25 — fix(ci): pass shepherd-gates event fields via env
+
+### Security
+
+- `shepherd-gates.yml` `resolve-pr`: PR label names and event fields now reach the
+  script through `env:` instead of `${{ }}` pasted into `run:`, so a label name
+  containing a quote can no longer inject shell into a job that holds the workflow
+  token. The label check is now an exact match (a `not-shepherd-agent` label no
+  longer counts), and the job runs with `pull-requests: read` only. Synced from
+  bboortz/shepherd#98.
+
 ## [v0.22.50] — 2026-12-25 — refactor: drop dead can_handle dispatch API
 
 ### Removed
