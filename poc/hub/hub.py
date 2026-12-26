@@ -515,10 +515,6 @@ EXECUTOR: ExecutorPlugin = _executor_registry.get(EXECUTOR_NAME, ManualAdapter()
 # BC-066: reminder cadence when operator claimed manual-fix. 0 disables.
 MANUAL_REMINDER_INTERVAL_S = _int_env("BEACONRY_MANUAL_REMINDER_INTERVAL_S", 3600)
 
-# Legacy export — any external callers still iterating EXECUTORS get the
-# single active instance. New code should read EXECUTOR directly.
-EXECUTORS: list[ExecutorPlugin] = [EXECUTOR]
-
 tg_app: Application | None = None
 
 # BC-010: health-check state. `_startup_complete` flips True once lifespan has

@@ -4,6 +4,15 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.53] — 2026-12-26 — refactor: drop unused EXECUTORS legacy export
+
+### Removed
+
+- `hub.EXECUTORS`, the one-element "legacy export" list BC-066 left next to
+  `EXECUTOR`. Nothing outside the test suite read it; the two unit tests in
+  `test_hub_helpers.py` that indexed `EXECUTORS[0]` now patch
+  `hub.EXECUTOR.__class__` directly. No behaviour change.
+
 ## [v0.22.52] — 2026-12-25 — chore: repin shepherd to v0.13.6-rc14
 
 ### Security
