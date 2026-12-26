@@ -334,7 +334,7 @@ async def test_fix_now_disabled_shows_stub(monkeypatch: pytest.MonkeyPatch) -> N
         execute_calls.append(True)
         return None
 
-    monkeypatch.setattr(hub.EXECUTORS[0].__class__, "execute", _tracked_execute, raising=True)
+    monkeypatch.setattr(hub.EXECUTOR.__class__, "execute", _tracked_execute, raising=True)
 
     update = await _run_fix_tap("bc9fcafebabe0004")
 
@@ -359,9 +359,7 @@ async def test_fix_now_non_docker_runs_manual_adapter(monkeypatch: pytest.Monkey
         docker_execute_calls.append(True)
         return None
 
-    monkeypatch.setattr(
-        hub.EXECUTORS[0].__class__, "execute", _tracked_docker_execute, raising=True
-    )
+    monkeypatch.setattr(hub.EXECUTOR.__class__, "execute", _tracked_docker_execute, raising=True)
 
     update = await _run_fix_tap("bc9fcafebabe0005")
 
