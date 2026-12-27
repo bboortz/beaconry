@@ -4,6 +4,14 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.54] — 2026-12-27 — docs: CAP-T126 no longer pins the schema version
+
+### Fixed
+
+- `docs/specs/CAPABILITIES.md` CAP-T126 said `EXPECTED_SCHEMA_VERSION = 2`;
+  `poc/hub/hub.py` is at 13 (BC-132). The entry now names the constant and
+  where it lives instead of a number every migration makes stale. Docs only.
+
 ## [v0.22.53] — 2026-12-26 — refactor: drop unused EXECUTORS legacy export
 
 ### Removed
