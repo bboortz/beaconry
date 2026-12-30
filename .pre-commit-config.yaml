@@ -60,20 +60,14 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 
-  # SH-059 — fleet gitleaks secret-scan gate. SH-065: commit-stage coverage
-  # now comes from COMMIT_STEPS → secret-scan-staged (via make-hook-commit
-  # above), so `pre-commit` is dropped from this hook's stages to avoid a
-  # double scan on commit. Kept at `stages: [pre-push]` as the bypass
-  # safety net — it catches commits made with `git commit --no-verify`,
-  # since the push tier (`lint check-docs`) carries no secret-scan token.
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+  # SH-075: scans the commits being pushed, so it also finds a secret committed with
+  # `git commit --no-verify`. Fleet-standard item, checked line by line by shepherd; do not edit.
+  - repo: local
     hooks:
-      - id: gitleaks-system
-        stages: [pre-push]
-        # Upstream gitleaks-system OMITS pass_filenames (unlike the
-        # `gitleaks` + `gitleaks-docker` ids), so pre-commit appends
-        # staged filenames to `gitleaks git ... --staged`, which takes
-        # no positional file args -> "accepts at most 1 arg(s)". Force
-        # it off so the hook scans staged content (BC-154 / SH-059 fix).
+      - id: secret-scan-push
+        name: secret scan (pushed commits)
+        language: system
+        entry: scripts/secret-scan.sh push
         pass_filenames: false
+        always_run: true
+        stages: [pre-push]

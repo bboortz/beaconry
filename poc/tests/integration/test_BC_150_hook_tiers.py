@@ -56,7 +56,9 @@ def test_hook_commit_dry_run_resolves() -> None:
     # SH-065: COMMIT_STEPS = lint secret-scan-staged. `lint` runs ruff +
     # ruff format; `secret-scan-staged` runs gitleaks over the staged diff.
     assert re.search(r"ruff|black", out), f"hook-commit dry-run missing lint marker:\n{out}"
-    assert "gitleaks" in out, f"hook-commit dry-run missing secret-scan-staged marker:\n{out}"
+    assert "secret-scan.sh staged" in out, (
+        f"hook-commit dry-run missing secret-scan-staged marker:\n{out}"
+    )
     # SH-065: typecheck/tests/whole-repo verify chains are forbidden at
     # commit tier — they run at push (via check-docs) or in ci-branch.
     assert "pyright" not in out, f"hook-commit dry-run must not run pyright/type:\n{out}"

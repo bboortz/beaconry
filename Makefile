@@ -50,6 +50,7 @@ help:
 	@echo "  make verify-changelog           pre-push: CHANGELOG.md has entry for current VERSION (BC-069/BC-155, scripts/verify-changelog.sh)"
 	@echo "  make verify-feature-complete    shipped story must have fully-closed plan (no ❌/⚠️) (BC-074)"
 	@echo "  make secret-scan-staged         gitleaks over the staged diff (commit-tier secret scan, SH-065)"
+	@echo "  make secret-scan                gitleaks over the full git history (nightly, SH-075)"
 	@echo "  make smoke                      bash poc/demo.sh --smoke (non-interactive mock, CI)"
 	@echo ""
 	@echo "Version management (BC-062, BC-069):"
@@ -263,8 +264,12 @@ verify-feature-complete:
 # distinct from the full-repo `secret-scan` variant some repos ship. Fails
 # closed if gitleaks is not installed.
 secret-scan-staged:
-	@command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan-staged: gitleaks not installed — https://github.com/gitleaks/gitleaks#installing"; exit 1; }
-	@gitleaks git . --staged --redact --no-banner
+	@scripts/secret-scan.sh staged
+
+.PHONY: secret-scan
+# secret-scan (SH-075): gitleaks scan of the full history, for the nightly.
+secret-scan:
+	@scripts/secret-scan.sh full
 
 # BC-069: operator soak check — scan audit.log for error events + anomaly
 # threshold signals (BC-075) in the last 24h (BC-074 window). Returns
@@ -531,7 +536,7 @@ ci-release: ci-release-promote
 	@echo "ci-release: beaconry's additional release flow (bump-* + CD pipeline) stays as-is"
 
 ci-nightly: ci-nightly-body
-ci-nightly-body: check      # nightly: full gate (lint + type + 15+ verify scripts + smoke)
+ci-nightly-body: check secret-scan      # nightly: full gate (lint + type + 15+ verify scripts + smoke)
 
 # ---------------------------------------------------------------------------
 # SH-042 / SH-057 / SH-065 — fleet-wide hook-commit / hook-push tier wrappers.
