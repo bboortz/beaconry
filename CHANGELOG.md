@@ -4,6 +4,13 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.56] — 2026-12-30 — fix(ci): secret scan refuses a config without rules
+
+### Security
+
+- Update of `scripts/secret-scan.sh`: it now refuses a `.gitleaks.toml` that has lost the built-in rules. Without
+  `useDefault = true` gitleaks has no rules, and every scan said "clean". Shepherd is repinned to `v0.13.6-rc17`.
+
 ## [v0.22.55] — 2026-12-30 — fix(ci): secret gate that blocks committed secrets
 
 ### Security

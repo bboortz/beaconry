@@ -2,7 +2,7 @@
 # Shepherd gates caller (SH-009). Acts on shepherd-agent-labelled PRs.
 # Re-fires via workflow_run when the shepherd agent workflow completes
 # (resolves the PR number by SHA lookup, defers cleanly if no PR found).
-# Pin @f0586ee74600083c8ec8e23720f5f321aa124b9b to a tagged SHA from R1 onward.
+# Pin @3be14ce7aa14dcfce745078898a31867b355815d to a tagged SHA from R1 onward.
 name: shepherd-gates
 "on":
   pull_request:
@@ -52,6 +52,6 @@ jobs:
   gates:
     needs: resolve-pr
     if: needs.resolve-pr.outputs.pr_number != '0'
-    uses: bboortz/shepherd/.github/workflows/reusable-shepherd-gates.yml@f0586ee74600083c8ec8e23720f5f321aa124b9b
+    uses: bboortz/shepherd/.github/workflows/reusable-shepherd-gates.yml@3be14ce7aa14dcfce745078898a31867b355815d
     with:
       pr_number: ${{ fromJSON(needs.resolve-pr.outputs.pr_number) }}
