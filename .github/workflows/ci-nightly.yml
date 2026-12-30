@@ -51,3 +51,8 @@ jobs:
 
       - name: Run nightly slow lane
         run: make ci-nightly
+
+      # Own step, so that a red test above does not hide a finding (SH-075).
+      - name: Secret scan of the full history
+        if: ${{ !cancelled() }}
+        run: make secret-scan

@@ -267,7 +267,8 @@ secret-scan-staged:
 	@scripts/secret-scan.sh staged
 
 .PHONY: secret-scan
-# secret-scan (SH-075): gitleaks scan of the full history, for the nightly.
+# secret-scan (SH-075): gitleaks scan of the full history. Own step in ci-nightly.yml, so that a
+# red test does not hide a finding.
 secret-scan:
 	@scripts/secret-scan.sh full
 
@@ -536,7 +537,7 @@ ci-release: ci-release-promote
 	@echo "ci-release: beaconry's additional release flow (bump-* + CD pipeline) stays as-is"
 
 ci-nightly: ci-nightly-body
-ci-nightly-body: check secret-scan      # nightly: full gate (lint + type + 15+ verify scripts + smoke)
+ci-nightly-body: check      # nightly: full gate (lint + type + 15+ verify scripts + smoke)
 
 # ---------------------------------------------------------------------------
 # SH-042 / SH-057 / SH-065 — fleet-wide hook-commit / hook-push tier wrappers.
