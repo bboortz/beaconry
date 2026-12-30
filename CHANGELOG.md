@@ -4,6 +4,13 @@ All notable changes to beaconry are recorded here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [v0.22.57] — 2026-12-30 — fix(ci): no Broken pipe message from the secret scan
+
+### Fixed
+
+- `scripts/secret-scan.sh` no longer prints `tr: write error: Broken pipe` in CI and some hooks. The scan results were
+  right. Shepherd is repinned to `v0.13.6-rc18`.
+
 ## [v0.22.56] — 2026-12-30 — fix(ci): secret scan refuses a config without rules
 
 ### Security
